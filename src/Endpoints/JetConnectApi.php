@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Http;
 
 class JetConnectApi
 {
+    use DeliveryUpdate;
     use ItemAvailability;
     use MenuIngest;
     use OrderItemModification;
