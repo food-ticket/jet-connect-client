@@ -170,6 +170,36 @@ Each `removedItems` entry:
 
 ---
 
+### deliveryUpdate
+
+Send a delivery tracking update for an order the restaurant delivers with its own couriers. Statuses follow
+`created` → `assigned` → `pickedUp` → `delivered`; JET Connect fills in skipped steps and rejects a status that moves
+backwards with a `400`.
+
+```php
+use Foodticket\JetConnect\Enums\DeliveryStatus;
+
+$api->deliveryUpdate(
+    orderId: $orderId,
+    occurredAt: now(),
+    status: DeliveryStatus::ASSIGNED,
+    courierId: $courierUuid,
+    estimatedDeliveryTime: now()->addMinutes(20), // optional
+);
+```
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `orderId` | `string` | Yes | The JET Connect order ID |
+| `occurredAt` | `CarbonInterface` | Yes | When the update happened |
+| `status` | `DeliveryStatus\|null` | No | The delivery job status |
+| `courierId` | `string\|null` | With `ASSIGNED` | Opaque id of the courier, unique across your fleet. Also required with a later status sent before a courier was assigned |
+| `reason` | `string\|null` | No | Why the delivery was cancelled or rejected; only sent with `CANCELLED` and `REJECTED` |
+| `estimatedDeliveryTime` | `CarbonInterface\|null` | No | When the order is expected to reach the customer |
+| `deliveryReference` | `string\|null` | No | Identifies one delivery when an order has more than one |
+
+---
+
 ### Custom requests
 
 To call any JET Connect endpoint not covered above:
