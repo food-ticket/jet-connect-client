@@ -86,12 +86,39 @@ $api->ingestMenu(
 Confirm that an order was successfully sent to the POS.
 
 ```php
-$api->sentToPosSuccess(orderId: $orderId);
+$api->sentToPosSuccess(orderId: $orderId, estimatedDeliveryTime: $estimatedDeliveryTime);
 ```
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `orderId` | `string` | Yes | The JET Connect order ID |
+| `apiKey` | `string\|null` | No | Overrides the configured API key |
+| `estimatedDeliveryTime` | `CarbonInterface\|null` | No | The delivery time the customer sees, sent in UTC. Only used for orders the restaurant delivers itself (`delivery-by-merchant`) |
+
+---
+
+### deliveryTime
+
+Revise the delivery time the customer sees for an accepted order the restaurant delivers itself. It can be called
+any number of times; the last call wins. JET Connect applies it asynchronously and answers `202`.
+
+```php
+$api->deliveryTime(
+    brandSlug: 'ta-nl-foodticket',
+    orderId: $orderId,
+    estimatedDeliveryTime: $estimatedDeliveryTime,
+);
+```
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `brandSlug` | `string` | Yes | The brand, e.g. `ta-nl-foodticket` |
+| `orderId` | `string` | Yes | The JET Connect order ID from the order payload, not the POS order ID |
+| `estimatedDeliveryTime` | `CarbonInterface` | Yes | The revised delivery time, sent in UTC |
+| `apiKey` | `string\|null` | No | Overrides the configured API key |
+
+Throws a `RequestException` when JET Connect refuses the update: `400` when the order is not accepted yet or does not
+exist, `403` when JET delivers the order, `500` on a server error (retryable).
 
 ---
 
